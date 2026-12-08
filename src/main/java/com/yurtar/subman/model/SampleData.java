@@ -3,12 +3,21 @@ package com.yurtar.subman.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 // Fake data for the UI until we load it from the database
 public class SampleData {
 
   public static Account account() {
     return new Account("alex_m", "alex@example.com");
+  }
+
+  public static List<PaymentMethod> paymentMethods() {
+    return List.of(
+            new PaymentMethod(UUID.randomUUID(), "Visa", PaymentMethodType.CREDIT_CARD, "4242"),
+            new PaymentMethod(UUID.randomUUID(), "Mastercard", PaymentMethodType.DEBIT_CARD, "8812"),
+            new PaymentMethod(UUID.randomUUID(), "PayPal", PaymentMethodType.PAYPAL, null)
+    );
   }
 
   public static List<Subscription> subscriptions() {

@@ -1,6 +1,7 @@
 package com.yurtar.subman.settings;
 
 import com.yurtar.subman.model.Account;
+import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.SampleData;
 import com.yurtar.subman.settings.CredentialForm.Credential;
 import javafx.geometry.Pos;
@@ -13,6 +14,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import static com.yurtar.subman.common.components.FormRows.row;
+import static com.yurtar.subman.common.components.FormRows.section;
+
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -22,9 +27,13 @@ import java.util.Map;
 public class SettingsView extends HBox {
 
   private Account account = SampleData.account();
+  private final List<PaymentMethod> payments = new ArrayList<>(SampleData.paymentMethods());
 
   private final Label summary = new Label();
   private final Map<Credential, SettingsRow> credentialRows = new EnumMap<>(Credential.class);
+  private final SettingsGroup paymentGroup = new SettingsGroup("PAYMENT METHODS", 68);
+  // rows in the same order as payments
+  private final List<SettingsRow> paymentRows = new ArrayList<>();
   private final VBox details = new VBox(12);
   private SettingsRow selectedRow;
 
@@ -46,7 +55,7 @@ public class SettingsView extends HBox {
       profile.addRow(row);
     }
 
-    VBox content = new VBox(24, new VBox(2, title, summary), profile);
+    VBox content = new VBox(24, new VBox(2, title, summary), profile, paymentGroup);
     content.getStyleClass().add("settings-content");
 
     ScrollPane left = new ScrollPane(content);
@@ -64,6 +73,7 @@ public class SettingsView extends HBox {
 
     getChildren().addAll(left, details);
     refresh();
+    refreshPayments();
     showDetails(null, null);
   }
 
@@ -71,6 +81,71 @@ public class SettingsView extends HBox {
   private void refresh() {
     summary.setText(account.username() + " · " + account.email());
     credentialRows.get(Credential.USERNAME).setValue(account.username());
+  }
+
+  // rebuilds the payment rows from payments, + the "Add payment method" row at the end
+  private void refreshPayments() {
+    paymentGroup.clear();
+    paymentRows.clear();
+    for (int i = 0; i < payments.size(); i++) {
+      PaymentMethod method = payments.get(i);
+      int index = i;
+      SettingsRow row = new SettingsRow(new CardTile(method.type()), PaymentMethodLabels.title(method));
+      row.getStyleClass().add("settings-row-payment");
+      String typeName = PaymentMethodLabels.typeName(method.type());
+      // "PayPal / PayPal" looks silly, show the type only if the label is something else
+      row.setSubtitle(typeName.equalsIgnoreCase(method.label()) ? null : typeName);
+      row.setOnMouseClicked(e -> showPayment(index));
+      paymentRows.add(row);
+      paymentGroup.addRow(row);
+    }
+
+    // doesn't do anything yet, the form comes next
+    SettingsRow add = new SettingsRow(CardTile.addTile(), "Add payment method");
+    add.getStyleClass().addAll("settings-row-payment", "settings-row-add");
+    add.setChevronVisible(false);
+    paymentGroup.addRow(add);
+  }
+
+  // right panel: info about one payment method with a remove button
+  private void showPayment(int index) {
+    PaymentMethod method = payments.get(index);
+    String typeName = PaymentMethodLabels.typeName(method.type());
+
+    Label subtitle = new Label(typeName);
+    subtitle.getStyleClass().add("settings-summary");
+    HBox header = new HBox(14, new CardTile(method.type()),
+            new VBox(2, panelTitle(PaymentMethodLabels.title(method)), subtitle));
+    header.setAlignment(Pos.CENTER_LEFT);
+
+    VBox info = new VBox(8,
+            section("DETAILS"),
+            row("Label", infoValue(method.label())),
+            row("Type", infoValue(typeName))
+    );
+    if (method.lastFourDigits() != null) {
+      info.getChildren().add(row("Card number", infoValue("•••• •••• •••• " + method.lastFourDigits())));
+    }
+
+    ScrollPane scroll = new ScrollPane(info);
+    scroll.setFitToWidth(true);
+    scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    scroll.getStyleClass().add("settings-scroll");
+    VBox.setVgrow(scroll, Priority.ALWAYS);
+
+    Button remove = new Button("Remove");
+    remove.getStyleClass().add("danger-button");
+    remove.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(remove, Priority.ALWAYS);
+    remove.setOnAction(e -> removePayment(index));
+
+    showDetails(paymentRows.get(index), new VBox(16, header, scroll, new HBox(10, remove)));
+  }
+
+  private void removePayment(int index) {
+    PaymentMethod removed = payments.remove(index);
+    refreshPayments();
+    showDone(PaymentMethodLabels.title(removed) + " removed");
   }
 
   private void editCredential(SettingsRow row, Credential credential) {
@@ -129,6 +204,12 @@ public class SettingsView extends HBox {
     VBox done = new VBox(10, check, text);
     done.setAlignment(Pos.CENTER);
     showDetails(null, done);
+  }
+
+  private static Label infoValue(String text) {
+    Label l = new Label(text);
+    l.getStyleClass().add("settings-info-value");
+    return l;
   }
 
   private static Label panelTitle(String text) {

@@ -17,6 +17,7 @@ public class SettingsRow extends HBox {
   private final Label title = new Label();
   private final Label subtitle = new Label();
   private final Label value = new Label();
+  private final FontIcon chevron = new FontIcon("mdi2c-chevron-right");
 
   public SettingsRow(Node leading, String title) {
     super(12);
@@ -33,7 +34,6 @@ public class SettingsRow extends HBox {
     value.getStyleClass().add("settings-row-value");
     value.setMinWidth(Region.USE_PREF_SIZE);
 
-    FontIcon chevron = new FontIcon("mdi2c-chevron-right");
     chevron.getStyleClass().add("settings-chevron");
 
     getChildren().addAll(leading, text, value, chevron);
@@ -60,6 +60,12 @@ public class SettingsRow extends HBox {
   // grey text right before the chevron, null hides it
   public void setValue(String text) {
     show(value, text);
+  }
+
+  // rows that do an action right away (like "Add payment method") have no chevron
+  public void setChevronVisible(boolean visible) {
+    chevron.setVisible(visible);
+    chevron.setManaged(visible);
   }
 
   public void setSelected(boolean selected) {

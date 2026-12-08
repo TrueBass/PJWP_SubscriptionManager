@@ -24,6 +24,11 @@ public class SettingsGroup extends VBox {
     getChildren().addAll(label, card);
   }
 
+  // removes all rows, to fill the group again after the data changed
+  public void clear() {
+    card.getChildren().clear();
+  }
+
   public void addRow(Node row) {
     if (!card.getChildren().isEmpty()) {
       Region divider = new Region();
