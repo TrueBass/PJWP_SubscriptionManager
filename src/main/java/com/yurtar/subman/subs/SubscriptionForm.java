@@ -1,8 +1,6 @@
 package com.yurtar.subman.subs;
 
 import com.yurtar.subman.model.Subscription;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.DatePicker;
@@ -12,12 +10,14 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+
+import static com.yurtar.subman.common.components.FormRows.row;
+import static com.yurtar.subman.common.components.FormRows.section;
 
 // Fields for one subscription. Used by the details panel (edit) and the add dialog.
 public class SubscriptionForm extends VBox {
@@ -120,29 +120,6 @@ public class SubscriptionForm extends VBox {
     error.setText(text == null ? "" : text);
     error.setVisible(text != null);
     error.setManaged(text != null);
-  }
-
-  private static Label section(String text) {
-    Label l = new Label(text);
-    l.getStyleClass().add("form-section");
-    return l;
-  }
-
-  // dark rounded row: label on the left, input on the right
-  private static HBox row(String label, Node input) {
-    HBox row = new HBox(8);
-    row.getStyleClass().add("form-row");
-    row.setAlignment(Pos.CENTER_LEFT);
-    if (label != null) {
-      Label l = new Label(label);
-      l.getStyleClass().add("form-row-label");
-      l.setMinWidth(Region.USE_PREF_SIZE); // don't cut the label to "Next pay..."
-      Region spacer = new Region();
-      HBox.setHgrow(spacer, Priority.ALWAYS);
-      row.getChildren().addAll(l, spacer);
-    }
-    row.getChildren().add(input);
-    return row;
   }
 
   private static String toHex(Color c) {

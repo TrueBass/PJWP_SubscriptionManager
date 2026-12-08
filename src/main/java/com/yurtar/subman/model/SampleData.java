@@ -4,8 +4,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// Fake subscriptions for the UI until we load them from the database
+// Fake data for the UI until we load it from the database
 public class SampleData {
+
+  public static Account account() {
+    return new Account("alex_m", "alex@example.com");
+  }
 
   public static List<Subscription> subscriptions() {
     LocalDate today = LocalDate.now();
