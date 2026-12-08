@@ -5,6 +5,7 @@ import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.SampleData;
 import com.yurtar.subman.settings.CredentialForm.Credential;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -13,9 +14,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
-
-import static com.yurtar.subman.common.components.FormRows.row;
-import static com.yurtar.subman.common.components.FormRows.section;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -35,6 +33,7 @@ public class SettingsView extends HBox {
   // rows in the same order as payments
   private final List<SettingsRow> paymentRows = new ArrayList<>();
   private final VBox details = new VBox(12);
+  private SettingsRow addPaymentRow;
   private SettingsRow selectedRow;
 
   public SettingsView() {
@@ -95,51 +94,86 @@ public class SettingsView extends HBox {
       String typeName = PaymentMethodLabels.typeName(method.type());
       // "PayPal / PayPal" looks silly, show the type only if the label is something else
       row.setSubtitle(typeName.equalsIgnoreCase(method.label()) ? null : typeName);
-      row.setOnMouseClicked(e -> showPayment(index));
+      row.setOnMouseClicked(e -> editPayment(index));
       paymentRows.add(row);
       paymentGroup.addRow(row);
     }
 
-    // doesn't do anything yet, the form comes next
-    SettingsRow add = new SettingsRow(CardTile.addTile(), "Add payment method");
-    add.getStyleClass().addAll("settings-row-payment", "settings-row-add");
-    add.setChevronVisible(false);
-    paymentGroup.addRow(add);
+    addPaymentRow = new SettingsRow(CardTile.addTile(), "Add payment method");
+    addPaymentRow.getStyleClass().addAll("settings-row-payment", "settings-row-add");
+    addPaymentRow.setChevronVisible(false);
+    addPaymentRow.setOnMouseClicked(e -> editPayment(-1));
+    paymentGroup.addRow(addPaymentRow);
   }
 
-  // right panel: info about one payment method with a remove button
-  private void showPayment(int index) {
-    PaymentMethod method = payments.get(index);
-    String typeName = PaymentMethodLabels.typeName(method.type());
+  // right panel: form for one payment method, index -1 = adding a new one.
+  // Like on the subscriptions page, clicking a method opens its edit form right away.
+  private void editPayment(int index) {
+    boolean isNew = index < 0;
+    PaymentMethod method = isNew ? null : payments.get(index);
 
-    Label subtitle = new Label(typeName);
-    subtitle.getStyleClass().add("settings-summary");
-    HBox header = new HBox(14, new CardTile(method.type()),
-            new VBox(2, panelTitle(PaymentMethodLabels.title(method)), subtitle));
-    header.setAlignment(Pos.CENTER_LEFT);
+    PaymentMethodForm form = new PaymentMethodForm();
+    form.setPaymentMethod(method);
 
-    VBox info = new VBox(8,
-            section("DETAILS"),
-            row("Label", infoValue(method.label())),
-            row("Type", infoValue(typeName))
-    );
-    if (method.lastFourDigits() != null) {
-      info.getChildren().add(row("Card number", infoValue("•••• •••• •••• " + method.lastFourDigits())));
+    Node header;
+    if (isNew) {
+      header = panelTitle("New payment method");
+    } else {
+      Label subtitle = new Label(PaymentMethodLabels.typeName(method.type()));
+      subtitle.getStyleClass().add("settings-summary");
+      HBox box = new HBox(14, new CardTile(method.type()),
+              new VBox(2, panelTitle(PaymentMethodLabels.title(method)), subtitle));
+      box.setAlignment(Pos.CENTER_LEFT);
+      header = box;
     }
 
-    ScrollPane scroll = new ScrollPane(info);
+    ScrollPane scroll = new ScrollPane(form);
     scroll.setFitToWidth(true);
     scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
     scroll.getStyleClass().add("settings-scroll");
     VBox.setVgrow(scroll, Priority.ALWAYS);
 
-    Button remove = new Button("Remove");
-    remove.getStyleClass().add("danger-button");
-    remove.setMaxWidth(Double.MAX_VALUE);
-    HBox.setHgrow(remove, Priority.ALWAYS);
-    remove.setOnAction(e -> removePayment(index));
+    // new: Cancel / Add, existing: Remove / Save
+    Button left = new Button(isNew ? "Cancel" : "Remove");
+    left.getStyleClass().add(isNew ? "secondary-button" : "danger-button");
+    left.setOnAction(e -> {
+      if (isNew) showDetails(null, null);
+      else removePayment(index);
+    });
+    Button save = new Button(isNew ? "Add" : "Save");
+    save.getStyleClass().add("primary-button");
+    save.setDefaultButton(true);
+    save.setOnAction(e -> savePayment(form, index));
+    for (Button b : List.of(left, save)) {
+      b.setMaxWidth(Double.MAX_VALUE);
+      HBox.setHgrow(b, Priority.ALWAYS);
+    }
 
-    showDetails(paymentRows.get(index), new VBox(16, header, scroll, new HBox(10, remove)));
+    showDetails(isNew ? addPaymentRow : paymentRows.get(index),
+            new VBox(16, header, scroll, new HBox(10, left, save)));
+    if (isNew) form.focusLabel();
+  }
+
+  // index -1 = add as new
+  private void savePayment(PaymentMethodForm form, int index) {
+    PaymentMethod method = form.getPaymentMethod();
+    if (method == null) return; // form shows what's wrong
+
+    // the API doesn't allow two methods with the same label
+    for (int i = 0; i < payments.size(); i++) {
+      if (i != index && payments.get(i).label().equals(method.label())) {
+        form.showError("You already have a payment method called \"" + method.label() + "\"");
+        return;
+      }
+    }
+
+    if (index < 0) {
+      payments.add(method);
+    } else {
+      payments.set(index, method);
+    }
+    refreshPayments();
+    showDone(PaymentMethodLabels.title(method) + (index < 0 ? " added" : " saved"));
   }
 
   private void removePayment(int index) {
@@ -204,12 +238,6 @@ public class SettingsView extends HBox {
     VBox done = new VBox(10, check, text);
     done.setAlignment(Pos.CENTER);
     showDetails(null, done);
-  }
-
-  private static Label infoValue(String text) {
-    Label l = new Label(text);
-    l.getStyleClass().add("settings-info-value");
-    return l;
   }
 
   private static Label panelTitle(String text) {
