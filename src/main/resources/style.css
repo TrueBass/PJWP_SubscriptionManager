@@ -10,6 +10,8 @@
     -text: #f2f2f2;
     -accent: #abd1c6;
     -bg: #312f2c;
+    /* -accent at 15%, for icon tiles and badges (update together with -accent) */
+    -accent-soft: rgba(171, 209, 198, 0.15);
 
     -dark-purple: #522a6f;
     -yellow: #fbcf4f;
