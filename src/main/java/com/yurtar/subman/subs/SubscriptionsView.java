@@ -4,8 +4,9 @@ import com.yurtar.subman.common.BillingCycleLabels;
 import com.yurtar.subman.common.components.SubscriptionList;
 import com.yurtar.subman.model.BillingCycle;
 import com.yurtar.subman.model.PaymentMethod;
-import com.yurtar.subman.model.SampleData;
+import com.yurtar.subman.model.AppData;
 import com.yurtar.subman.model.Subscription;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -22,7 +23,6 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 // All subscriptions page. Left: header + search/filters + list, right: details of the clicked sub.
@@ -37,9 +37,10 @@ public class SubscriptionsView extends HBox {
   private static final String FROM_10_TO_15 = "$10 - $15";
   private static final String OVER_15 = "Over $15";
 
-  private final List<Subscription> subs = new ArrayList<>(SampleData.subscriptions());
-  // for the payment method dropdown in the forms
-  private final List<PaymentMethod> paymentMethods = SampleData.paymentMethods();
+  // shared with the home page and settings
+  private final ObservableList<Subscription> subs = AppData.subscriptions();
+  // for the payment method dropdown in the forms, methods added in settings show up there right away
+  private final ObservableList<PaymentMethod> paymentMethods = AppData.paymentMethods();
 
   private final Label summary = new Label();
   private final TextField search = new TextField();

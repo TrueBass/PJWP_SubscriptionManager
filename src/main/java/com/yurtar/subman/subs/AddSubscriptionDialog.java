@@ -1,6 +1,7 @@
 package com.yurtar.subman.subs;
 
 import com.yurtar.subman.model.PaymentMethod;
+import javafx.collections.ObservableList;
 import com.yurtar.subman.model.Subscription;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -23,7 +24,7 @@ import java.util.function.Consumer;
 // Popup with an empty SubscriptionForm. Covers the app window and blurs it while open.
 public class AddSubscriptionDialog extends Stage {
 
-  public AddSubscriptionDialog(Window owner, List<PaymentMethod> paymentMethods, Consumer<Subscription> onAdd) {
+  public AddSubscriptionDialog(Window owner, ObservableList<PaymentMethod> paymentMethods, Consumer<Subscription> onAdd) {
     initOwner(owner);
     initModality(Modality.WINDOW_MODAL);
     initStyle(StageStyle.TRANSPARENT);

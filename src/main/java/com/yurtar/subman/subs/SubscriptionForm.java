@@ -5,6 +5,7 @@ import com.yurtar.subman.common.components.CardTile;
 import com.yurtar.subman.model.BillingCycle;
 import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.Subscription;
+import javafx.collections.ObservableList;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.ComboBox;
@@ -61,7 +62,7 @@ public class SubscriptionForm extends VBox {
   private Subscription original;
 
   // paymentMethods: what can be picked in the payment method dropdown
-  public SubscriptionForm(List<PaymentMethod> paymentMethods) {
+  public SubscriptionForm(ObservableList<PaymentMethod> paymentMethods) {
     super(8);
     getStylesheets().add(getClass().getResource("/form.css").toExternalForm());
     getStyleClass().add("sub-form");
@@ -70,7 +71,8 @@ public class SubscriptionForm extends VBox {
     plan.setPromptText("optional, e.g. Premium");
     price.setPromptText("0.00");
 
-    paymentMethod.getItems().setAll(paymentMethods);
+    // same list, not a copy, so it follows changes made in settings
+    paymentMethod.setItems(paymentMethods);
     paymentMethod.setCellFactory(list -> new PaymentMethodCell(null));
     // a custom button cell hides the prompt text, so the cell shows it itself
     paymentMethod.setButtonCell(new PaymentMethodCell("Pick one"));

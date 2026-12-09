@@ -4,7 +4,9 @@ import com.yurtar.subman.common.components.CardTile;
 import com.yurtar.subman.common.PaymentMethodLabels;
 import com.yurtar.subman.model.Account;
 import com.yurtar.subman.model.PaymentMethod;
+import com.yurtar.subman.model.AppData;
 import com.yurtar.subman.model.SampleData;
+import com.yurtar.subman.model.Subscription;
 import com.yurtar.subman.settings.CredentialForm.Credential;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -27,7 +29,8 @@ import java.util.Map;
 public class SettingsView extends HBox {
 
   private Account account = SampleData.account();
-  private final List<PaymentMethod> payments = new ArrayList<>(SampleData.paymentMethods());
+  // shared with the subscriptions page (payment method picker)
+  private final List<PaymentMethod> payments = AppData.paymentMethods();
 
   private final Label summary = new Label();
   private final Map<Credential, SettingsRow> credentialRows = new EnumMap<>(Credential.class);
@@ -140,7 +143,7 @@ public class SettingsView extends HBox {
     left.getStyleClass().add(isNew ? "secondary-button" : "danger-button");
     left.setOnAction(e -> {
       if (isNew) showDetails(null, null);
-      else removePayment(index);
+      else removePayment(index, form);
     });
     Button save = new Button(isNew ? "Add" : "Save");
     save.getStyleClass().add("primary-button");
@@ -178,7 +181,14 @@ public class SettingsView extends HBox {
     showDone(PaymentMethodLabels.title(method) + (index < 0 ? " added" : " saved"));
   }
 
-  private void removePayment(int index) {
+  // like the API, a method can't be removed while some subscription is paid with it
+  private void removePayment(int index, PaymentMethodForm form) {
+    List<Subscription> usedBy = AppData.subscriptionsPaidWith(payments.get(index).id());
+    if (!usedBy.isEmpty()) {
+      String names = String.join(", ", usedBy.stream().map(Subscription::title).toList());
+      form.showError("Can't remove it, it's used by: " + names + ". Pick another payment method for them first.");
+      return;
+    }
     PaymentMethod removed = payments.remove(index);
     refreshPayments();
     showDone(PaymentMethodLabels.title(removed) + " removed");
