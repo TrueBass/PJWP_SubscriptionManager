@@ -34,8 +34,6 @@ public class CredentialForm extends VBox {
     }
   }
 
-  private static final int MIN_PASSWORD_LENGTH = 8;
-
   private final Credential credential;
   private final Account account;
   private final TextField newValue = new TextField();
@@ -75,7 +73,7 @@ public class CredentialForm extends VBox {
         );
       }
       case PASSWORD -> {
-        newPassword.setPromptText("min. " + MIN_PASSWORD_LENGTH + " characters");
+        newPassword.setPromptText("min. " + AccountRules.MIN_PASSWORD_LENGTH + " characters");
         getChildren().addAll(
                 section("CURRENT PASSWORD"),
                 row("Password", currentPassword),
@@ -105,8 +103,9 @@ public class CredentialForm extends VBox {
 
   private Account changeUsername() {
     String name = newValue.getText().trim();
-    if (!name.matches("[A-Za-z0-9_.]{3,20}")) {
-      return fail("Username: 3-20 letters, digits, _ or .");
+    String problem = AccountRules.checkUsername(name);
+    if (problem != null) {
+      return fail(problem);
     }
     if (name.equals(account.username())) {
       return fail("That's already your username");
@@ -117,8 +116,9 @@ public class CredentialForm extends VBox {
 
   private Account changeEmail() {
     String email = newValue.getText().trim();
-    if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-      return fail("Enter a valid email, like you@example.com");
+    String problem = AccountRules.checkEmail(email);
+    if (problem != null) {
+      return fail(problem);
     }
     if (email.equalsIgnoreCase(account.email())) {
       return fail("That's already your email");
@@ -134,14 +134,12 @@ public class CredentialForm extends VBox {
     if (currentPassword.getText().isEmpty()) {
       return fail("Enter your current password");
     }
-    if (newPassword.getText().length() < MIN_PASSWORD_LENGTH) {
-      return fail("New password needs at least " + MIN_PASSWORD_LENGTH + " characters");
+    String problem = AccountRules.checkNewPassword(newPassword.getText(), repeatPassword.getText());
+    if (problem != null) {
+      return fail(problem);
     }
     if (newPassword.getText().equals(currentPassword.getText())) {
       return fail("New password must be different");
-    }
-    if (!newPassword.getText().equals(repeatPassword.getText())) {
-      return fail("Passwords don't match");
     }
     showError(null);
     return account;
