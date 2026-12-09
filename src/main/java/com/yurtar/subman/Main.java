@@ -13,6 +13,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.layout.HBox;
 
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
@@ -68,7 +69,8 @@ public class Main extends Application {
     layout.getChildren().addAll(sideBar, pages.get(Page.HOME));
     navigate(Page.HOME);
 
-    Scene scene = new Scene(layout, 900, 600);
+    // StackPane so popups (like add subscription) can be shown on top of the whole app
+    Scene scene = new Scene(new StackPane(layout), 900, 600);
     scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
     
     stage.setTitle("Sub Man");

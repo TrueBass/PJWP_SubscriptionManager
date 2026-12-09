@@ -135,8 +135,9 @@
     -fx-padding: 0;
 }
 
-/* add subscription dialog, .root because style.css gives every root the -bg color */
-.root.dialog-backdrop {
+/* add subscription dialog: dark layer over the whole app with the card in the middle */
+.dialog-backdrop {
+    -fx-padding: 20px;
     -fx-background-color: rgba(0, 0, 0, 0.35);
 }
 

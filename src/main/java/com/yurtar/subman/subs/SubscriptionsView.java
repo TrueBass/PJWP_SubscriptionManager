@@ -87,7 +87,7 @@ public class SubscriptionsView extends HBox {
     addButton.getStyleClass().add("add-button");
     StackPane.setAlignment(addButton, Pos.BOTTOM_RIGHT);
     StackPane.setMargin(addButton, new Insets(0, 20, 12, 0));
-    addButton.setOnAction(e -> new AddSubscriptionDialog(getScene().getWindow(), paymentMethods, this::addSubscription).show());
+    addButton.setOnAction(e -> new AddSubscriptionDialog(paymentMethods, this::addSubscription).show(getScene()));
     StackPane listArea = new StackPane(list, addButton);
     VBox.setVgrow(listArea, Priority.ALWAYS);
 
