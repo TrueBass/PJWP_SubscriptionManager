@@ -1,5 +1,6 @@
 package com.yurtar.subman.subs;
 
+import com.yurtar.subman.model.AppData;
 import com.yurtar.subman.model.PaymentMethod;
 import javafx.collections.ObservableList;
 import com.yurtar.subman.model.Subscription;
@@ -18,6 +19,7 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -43,6 +45,12 @@ public class AddSubscriptionDialog extends Stage {
     add.setOnAction(e -> {
       Subscription sub = form.getSubscription();
       if (sub == null) return; // form shows the error
+      try {
+        AppData.addSubscription(sub);
+      } catch (SQLException ex) {
+        form.showError("Couldn't save it: " + ex.getMessage());
+        return; // keep the dialog open, nothing is lost
+      }
       onAdd.accept(sub);
       close();
     });

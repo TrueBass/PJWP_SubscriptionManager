@@ -55,6 +55,11 @@
     -fx-background-color: derive(-bg, 18%);
 }
 
+/* profile rows when not signed in */
+.settings-row:disabled {
+    -fx-opacity: 0.4;
+}
+
 .settings-row-selected,
 .settings-row-selected:hover {
     -fx-background-color: derive(-bg, 22%);

@@ -1,4 +1,6 @@
 # create db.properties file, copy variables below and insert valid credentials.
+# The app uses its own local database (not the API one), e.g. jdbc:postgresql://localhost:5432/subman_local
+# Create it once with: CREATE DATABASE subman_local;  the tables are created by the app on start (schema.sql).
 
 db.url=<db_url>
 db.user=<db_user>

@@ -1,12 +1,15 @@
 package com.yurtar.subman;
 
 import com.yurtar.subman.home.HomeView;
+import com.yurtar.subman.model.AppData;
 import com.yurtar.subman.settings.SettingsView;
 import com.yurtar.subman.sidebar.Page;
 import com.yurtar.subman.subs.SubscriptionsView;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.layout.HBox;
 
 import javafx.scene.layout.Priority;
@@ -14,6 +17,7 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -41,6 +45,19 @@ public class Main extends Application {
           Set app PIN,
         }
     */
+
+    // everything comes from the local database, the pages need it before they are created
+    try {
+      AppData.load();
+    } catch (SQLException e) {
+      Alert alert = new Alert(Alert.AlertType.ERROR,
+              "Can't connect to the local database.\n\n" + e.getMessage()
+                      + "\n\nCheck that PostgreSQL is running and db.properties is correct.");
+      alert.setHeaderText("Database error");
+      alert.showAndWait();
+      Platform.exit();
+      return;
+    }
 
     pages.put(Page.HOME, new HomeView());
     pages.put(Page.SETTINGS, new SettingsView());
