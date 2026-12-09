@@ -1,5 +1,6 @@
 package com.yurtar.subman.common.components;
 
+import com.yurtar.subman.common.BillingCycleLabels;
 import com.yurtar.subman.model.Subscription;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -14,7 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
-// Row with icon, name + payment info, and price per cycle.
+// Row with icon, title + plan and next payment, and price per cycle.
 public class SubscriptionCard extends HBox {
 
   private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
@@ -27,21 +28,21 @@ public class SubscriptionCard extends HBox {
     getStyleClass().add("sub-card");
     setAlignment(Pos.CENTER_LEFT);
 
-    long days = ChronoUnit.DAYS.between(LocalDate.now(), sub.nextPayment());
+    long days = ChronoUnit.DAYS.between(LocalDate.now(), sub.nextBillingDate());
     if (days <= 1) {
       getStyleClass().add("sub-card-soon");
     }
 
     VBox info = new VBox(2,
-            label(sub.name(), "sub-name"),
-            label(sub.cycle() + " · " + dueText(days, sub.nextPayment()), "sub-meta"));
+            label(sub.title(), "sub-name"),
+            label(meta(sub, days), "sub-meta"));
 
     Region spacer = new Region();
     HBox.setHgrow(spacer, Priority.ALWAYS);
 
     VBox price = new VBox(2,
             label("$" + sub.price(), "sub-price"),
-            label(sub.cycle().equalsIgnoreCase("yearly") ? "/ year" : "/ month", "sub-meta"));
+            label("/ " + BillingCycleLabels.unit(sub.billingCycle()), "sub-meta"));
     price.setAlignment(Pos.CENTER_RIGHT);
 
     getChildren().addAll(icon(sub), info, spacer, price);
@@ -52,7 +53,7 @@ public class SubscriptionCard extends HBox {
   }
 
   private static StackPane icon(Subscription sub) {
-    StackPane icon = new StackPane(label(sub.name().substring(0, 1), "sub-icon-letter"));
+    StackPane icon = new StackPane(label(sub.title().substring(0, 1), "sub-icon-letter"));
     icon.getStyleClass().add("sub-icon");
     icon.setStyle("-fx-background-color: " + sub.color() + ";");
     return icon;
@@ -62,6 +63,12 @@ public class SubscriptionCard extends HBox {
     Label l = new Label(text);
     l.getStyleClass().add(styleClass);
     return l;
+  }
+
+  // "Standard · Next Dec 12", without the plan if there's none
+  private static String meta(Subscription sub, long days) {
+    String due = dueText(days, sub.nextBillingDate());
+    return sub.plan() == null ? due : sub.plan() + " · " + due;
   }
 
   private static String dueText(long days, LocalDate date) {

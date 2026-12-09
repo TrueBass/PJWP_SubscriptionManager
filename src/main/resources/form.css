@@ -83,6 +83,18 @@
     -fx-background-color: -accent;
 }
 
+/* read-only value on the right of a row */
+.form-row-value {
+    -fx-padding: 0 6 0 0;
+}
+
+/* small grey note under a row */
+.form-hint {
+    -fx-padding: 0 2;
+    -fx-font-size: 11px;
+    -fx-opacity: 0.5;
+}
+
 .form-error {
     -fx-text-fill: #ff7b7b;
 }

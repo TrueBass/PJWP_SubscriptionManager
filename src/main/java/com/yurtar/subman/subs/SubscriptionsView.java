@@ -1,6 +1,8 @@
 package com.yurtar.subman.subs;
 
+import com.yurtar.subman.common.BillingCycleLabels;
 import com.yurtar.subman.common.components.SubscriptionList;
+import com.yurtar.subman.model.BillingCycle;
 import com.yurtar.subman.model.SampleData;
 import com.yurtar.subman.model.Subscription;
 import javafx.geometry.Insets;
@@ -104,7 +106,7 @@ public class SubscriptionsView extends HBox {
 
     String query = search.getText().trim().toLowerCase();
     List<Subscription> shown = subs.stream()
-            .filter(s -> s.name().toLowerCase().contains(query))
+            .filter(s -> matchesSearch(s, query))
             .filter(this::matchesDate)
             .filter(this::matchesPrice)
             .toList();
@@ -124,9 +126,10 @@ public class SubscriptionsView extends HBox {
       return;
     }
 
-    Label name = new Label(sub.name());
+    Label name = new Label(sub.title());
     name.getStyleClass().add("subs-title");
-    Label meta = new Label("$" + sub.price() + " / " + (sub.cycle().equalsIgnoreCase("yearly") ? "year" : "month"));
+    String plan = sub.plan() == null ? "" : sub.plan() + " · ";
+    Label meta = new Label(plan + "$" + sub.price() + " / " + BillingCycleLabels.unit(sub.billingCycle()));
     meta.getStyleClass().add("subs-summary");
 
     editForm.setSubscription(sub);
@@ -174,11 +177,17 @@ public class SubscriptionsView extends HBox {
     showDetails(null);
   }
 
+  // search looks in the title and the plan
+  private static boolean matchesSearch(Subscription s, String query) {
+    return s.title().toLowerCase().contains(query)
+            || (s.plan() != null && s.plan().toLowerCase().contains(query));
+  }
+
   private boolean matchesDate(Subscription s) {
     LocalDate today = LocalDate.now();
     return switch (dateFilter.getValue()) {
-      case NEXT_7 -> !s.nextPayment().isAfter(today.plusDays(7));
-      case NEXT_30 -> !s.nextPayment().isAfter(today.plusDays(30));
+      case NEXT_7 -> !s.nextBillingDate().isAfter(today.plusDays(7));
+      case NEXT_30 -> !s.nextBillingDate().isAfter(today.plusDays(30));
       default -> true;
     };
   }
@@ -196,7 +205,7 @@ public class SubscriptionsView extends HBox {
 
   // yearly subs count as price / 12
   private static BigDecimal monthlyPrice(Subscription s) {
-    if (s.cycle().equalsIgnoreCase("yearly")) {
+    if (s.billingCycle() == BillingCycle.YEARLY) {
       return s.price().divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);
     }
     return s.price();

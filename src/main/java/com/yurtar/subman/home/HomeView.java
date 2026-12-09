@@ -21,7 +21,7 @@ public class HomeView extends HBox {
 
         SubscriptionList upcoming = new SubscriptionList("Upcoming payments", "View All");
         upcoming.setSubscriptions(subs.stream()
-                .sorted(Comparator.comparing(Subscription::nextPayment))
+                .sorted(Comparator.comparing(Subscription::nextBillingDate))
                 .toList());
 
         SubscriptionList pinned = new SubscriptionList("Pinned", "Manage");
