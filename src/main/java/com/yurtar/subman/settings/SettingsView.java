@@ -17,6 +17,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -52,6 +53,7 @@ public class SettingsView extends HBox {
   private final SettingsGroup accountGroup = new SettingsGroup("CLOUD ACCOUNT", 60);
   private final SettingsRow createAccountRow =
           new SettingsRow(SettingsRow.iconTile("mdi2a-account-plus-outline"), "Create account");
+  private final SettingsRow signOutRow = new SettingsRow(SettingsRow.iconTile("mdi2l-logout"), "Sign out");
   private LocalTime lastSynced; // null = never
   private boolean syncing;
   private SettingsRow addPaymentRow;
@@ -89,6 +91,8 @@ public class SettingsView extends HBox {
     createAccountRow.setSubtitle("To sync your subscriptions between devices");
     createAccountRow.getStyleClass().add("settings-row-add");
     createAccountRow.setOnMouseClicked(e -> createAccount());
+    signOutRow.getStyleClass().add("settings-row-danger");
+    signOutRow.setOnMouseClicked(e -> confirmSignOut());
 
     VBox content = new VBox(24, new VBox(2, title, summary), accountGroup, profile, syncGroup, paymentGroup);
     content.getStyleClass().add("settings-content");
@@ -125,10 +129,14 @@ public class SettingsView extends HBox {
     if (!signedIn) syncSwitch.setSelected(false);
     refreshSync();
 
+    // create account when signed out, sign out when signed in
     accountGroup.clear();
-    if (!signedIn) accountGroup.addRow(createAccountRow);
-    accountGroup.setVisible(!signedIn);
-    accountGroup.setManaged(!signedIn);
+    if (signedIn) {
+      signOutRow.setSubtitle("Signed in as " + account.username());
+      accountGroup.addRow(signOutRow);
+    } else {
+      accountGroup.addRow(createAccountRow);
+    }
   }
 
   // sync group: the switch row, + "Sync now" row while sync is on
@@ -356,6 +364,33 @@ public class SettingsView extends HBox {
     showDetails(createAccountRow,
             new VBox(12, new VBox(6, panelTitle("Create account"), info), scroll, new HBox(10, cancel, create)));
     form.focusFirstField();
+  }
+
+  // asks first, so a misclick doesn't turn sync off
+  private void confirmSignOut() {
+    Label info = new Label("Sync turns off. Your subscriptions and payment methods stay on this computer, "
+            + "you can keep using the app without an account.");
+    info.getStyleClass().add("settings-summary");
+    info.setWrapText(true);
+    Region space = new Region();
+    VBox.setVgrow(space, Priority.ALWAYS);
+
+    Button cancel = new Button("Cancel");
+    cancel.getStyleClass().add("secondary-button");
+    cancel.setOnAction(e -> showDetails(null, null));
+    Button signOut = new Button("Sign out");
+    signOut.getStyleClass().add("danger-button");
+    signOut.setOnAction(e -> {
+      account = null;
+      refresh();
+      showDone("Signed out");
+    });
+    for (Button b : List.of(cancel, signOut)) {
+      b.setMaxWidth(Double.MAX_VALUE);
+      HBox.setHgrow(b, Priority.ALWAYS);
+    }
+
+    showDetails(signOutRow, new VBox(12, panelTitle("Sign out?"), info, space, new HBox(10, cancel, signOut)));
   }
 
   // highlights the row and puts content in the right panel, nulls = nothing selected
