@@ -1,0 +1,32 @@
+.toggle-switch {
+    -fx-min-width: 40px;
+    -fx-max-width: 40px;
+    -fx-min-height: 22px;
+    -fx-max-height: 22px;
+    -fx-padding: 2px;
+    -fx-background-color: derive(-bg, 35%);
+    -fx-background-radius: 11px;
+    -fx-cursor: hand;
+}
+
+.toggle-switch:selected {
+    -fx-background-color: -accent;
+}
+
+.toggle-switch:disabled {
+    -fx-opacity: 0.4;
+}
+
+.toggle-switch-thumb {
+    -fx-min-width: 18px;
+    -fx-min-height: 18px;
+    -fx-max-width: 18px;
+    -fx-max-height: 18px;
+    -fx-background-color: -text;
+    -fx-background-radius: 9px;
+}
+
+/* dark thumb on the accent track, like in Figma */
+.toggle-switch:selected .toggle-switch-thumb {
+    -fx-background-color: -bg;
+}
