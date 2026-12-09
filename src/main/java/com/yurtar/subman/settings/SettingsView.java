@@ -54,6 +54,9 @@ public class SettingsView extends HBox {
   private final SettingsRow createAccountRow =
           new SettingsRow(SettingsRow.iconTile("mdi2a-account-plus-outline"), "Create account");
   private final SettingsRow signOutRow = new SettingsRow(SettingsRow.iconTile("mdi2l-logout"), "Sign out");
+  // TODO save the PIN and ask for it when the app starts, for now it's only kept while the app is open
+  private String pin; // null = no PIN
+  private final SettingsRow pinRow = new SettingsRow(SettingsRow.iconTile("mdi2d-dialpad"), "App PIN");
   private LocalTime lastSynced; // null = never
   private boolean syncing;
   private SettingsRow addPaymentRow;
@@ -94,7 +97,12 @@ public class SettingsView extends HBox {
     signOutRow.getStyleClass().add("settings-row-danger");
     signOutRow.setOnMouseClicked(e -> confirmSignOut());
 
-    VBox content = new VBox(24, new VBox(2, title, summary), accountGroup, profile, syncGroup, paymentGroup);
+    SettingsGroup security = new SettingsGroup("SECURITY", 60);
+    pinRow.setSubtitle("Ask for a PIN when the app opens");
+    pinRow.setOnMouseClicked(e -> editPin());
+    security.addRow(pinRow);
+
+    VBox content = new VBox(24, new VBox(2, title, summary), accountGroup, profile, syncGroup, security, paymentGroup);
     content.getStyleClass().add("settings-content");
 
     ScrollPane left = new ScrollPane(content);
@@ -112,6 +120,7 @@ public class SettingsView extends HBox {
 
     getChildren().addAll(left, details);
     refresh();
+    refreshPin();
     refreshPayments();
     showDetails(null, null);
   }
@@ -140,6 +149,10 @@ public class SettingsView extends HBox {
   }
 
   // sync group: the switch row, + "Sync now" row while sync is on
+  private void refreshPin() {
+    pinRow.setValue(pin == null ? "Off" : "On");
+  }
+
   private void refreshSync() {
     boolean signedIn = account != null;
     syncRow.setDisable(!signedIn);
@@ -363,6 +376,41 @@ public class SettingsView extends HBox {
 
     showDetails(createAccountRow,
             new VBox(12, new VBox(6, panelTitle("Create account"), info), scroll, new HBox(10, cancel, create)));
+    form.focusFirstField();
+  }
+
+  private void editPin() {
+    PinForm form = new PinForm();
+
+    Label info = new Label("You'll need to type it every time you open Sub Man.");
+    info.getStyleClass().add("settings-summary");
+    info.setWrapText(true);
+
+    Button cancel = new Button("Cancel");
+    cancel.getStyleClass().add("secondary-button");
+    cancel.setOnAction(e -> showDetails(null, null));
+    Button save = new Button("Set PIN");
+    save.getStyleClass().add("primary-button");
+    save.setDefaultButton(true);
+    save.setOnAction(e -> {
+      String newPin = form.getNewPin();
+      if (newPin == null) return; // form shows what's wrong
+      pin = newPin;
+      refreshPin();
+      showDone("PIN set");
+    });
+    for (Button b : List.of(cancel, save)) {
+      b.setMaxWidth(Double.MAX_VALUE);
+      HBox.setHgrow(b, Priority.ALWAYS);
+    }
+
+    ScrollPane scroll = new ScrollPane(form);
+    scroll.setFitToWidth(true);
+    scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    scroll.getStyleClass().add("settings-scroll");
+    VBox.setVgrow(scroll, Priority.ALWAYS);
+
+    showDetails(pinRow, new VBox(12, new VBox(6, panelTitle("Set app PIN"), info), scroll, new HBox(10, cancel, save)));
     form.focusFirstField();
   }
 
