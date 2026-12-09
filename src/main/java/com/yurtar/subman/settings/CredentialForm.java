@@ -150,7 +150,7 @@ public class CredentialForm extends VBox {
     return null;
   }
 
-  private void showError(String text) {
+  public void showError(String text) {
     error.setText(text == null ? "" : text);
     error.setVisible(text != null);
     error.setManaged(text != null);

@@ -6,6 +6,7 @@ import com.yurtar.subman.common.PaymentMethodLabels;
 import com.yurtar.subman.model.Account;
 import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.AppData;
+import com.yurtar.subman.model.AppSettings;
 import com.yurtar.subman.model.Subscription;
 import com.yurtar.subman.settings.CredentialForm.Credential;
 import javafx.animation.PauseTransition;
@@ -34,8 +35,8 @@ import java.util.Map;
 // right: panel where the clicked setting gets edited (on the phone it was a separate screen).
 public class SettingsView extends HBox {
 
-  // null = not signed in. The account will come from logging in to the API, until then there is none
-  private Account account;
+  // null = not signed in. Saved on this computer (AppSettings), later it will come from logging in to the API
+  private Account account = AppSettings.account();
   // from the local database, shared with the subscriptions page (payment method picker)
   private final List<PaymentMethod> payments = AppData.paymentMethods();
 
@@ -54,8 +55,6 @@ public class SettingsView extends HBox {
   private final SettingsRow createAccountRow =
           new SettingsRow(SettingsRow.iconTile("mdi2a-account-plus-outline"), "Create account");
   private final SettingsRow signOutRow = new SettingsRow(SettingsRow.iconTile("mdi2l-logout"), "Sign out");
-  // TODO save the PIN and ask for it when the app starts, for now it's only kept while the app is open
-  private String pin; // null = no PIN
   private final SettingsRow pinRow = new SettingsRow(SettingsRow.iconTile("mdi2d-dialpad"), "App PIN");
   private LocalTime lastSynced; // null = never
   private boolean syncing;
@@ -83,8 +82,16 @@ public class SettingsView extends HBox {
     syncRow.setTrailing(syncSwitch);
     // clicking anywhere on the row flips the switch, not only on the switch itself
     syncRow.setOnMouseClicked(e -> syncSwitch.setSelected(!syncSwitch.isSelected()));
+    // stays on after restarting the app (set before the listener, so opening the app doesn't sync)
+    syncSwitch.setSelected(account != null && AppSettings.isSyncOn());
     // turning it on syncs right away
     syncSwitch.selectedProperty().addListener((obs, wasOn, on) -> {
+      try {
+        AppSettings.setSyncOn(on);
+      } catch (SQLException e) {
+        syncRow.setSubtitle("Couldn't save it: " + e.getMessage());
+        return;
+      }
       if (on) syncNow();
       else refreshSync();
     });
@@ -150,7 +157,7 @@ public class SettingsView extends HBox {
 
   // sync group: the switch row, + "Sync now" row while sync is on
   private void refreshPin() {
-    pinRow.setValue(pin == null ? "Off" : "On");
+    pinRow.setValue(AppSettings.hasPin() ? "On" : "Off");
   }
 
   private void refreshSync() {
@@ -322,6 +329,12 @@ public class SettingsView extends HBox {
     save.setOnAction(e -> {
       Account updated = form.getResult();
       if (updated == null) return; // form shows what's wrong
+      try {
+        AppSettings.setAccount(updated);
+      } catch (SQLException ex) {
+        form.showError("Couldn't save it: " + ex.getMessage());
+        return;
+      }
       account = updated;
       refresh();
       showDone(credential.getTitle().replace("Change ", "") + " changed");
@@ -359,6 +372,12 @@ public class SettingsView extends HBox {
     create.setOnAction(e -> {
       Account created = form.getAccount();
       if (created == null) return; // form shows what's wrong
+      try {
+        AppSettings.setAccount(created);
+      } catch (SQLException ex) {
+        form.showError("Couldn't save it: " + ex.getMessage());
+        return;
+      }
       account = created;
       refresh();
       showDone("Account created, you can turn on sync now");
@@ -381,8 +400,8 @@ public class SettingsView extends HBox {
 
   // set a PIN, or change / remove the one there is
   private void editPin() {
-    boolean hasPin = pin != null;
-    PinForm form = new PinForm(pin);
+    boolean hasPin = AppSettings.hasPin();
+    PinForm form = new PinForm(hasPin);
 
     Label info = new Label(hasPin
             ? "Type your current PIN to change it or to remove it."
@@ -397,7 +416,12 @@ public class SettingsView extends HBox {
       if (!hasPin) {
         showDetails(null, null);
       } else if (form.checkCurrentPin()) {
-        pin = null;
+        try {
+          AppSettings.setPin(null);
+        } catch (SQLException ex) {
+          form.showError("Couldn't save it: " + ex.getMessage());
+          return;
+        }
         refreshPin();
         showDone("PIN removed");
       }
@@ -408,7 +432,12 @@ public class SettingsView extends HBox {
     save.setOnAction(e -> {
       String newPin = form.getNewPin();
       if (newPin == null) return; // form shows what's wrong
-      pin = newPin;
+      try {
+        AppSettings.setPin(newPin);
+      } catch (SQLException ex) {
+        form.showError("Couldn't save it: " + ex.getMessage());
+        return;
+      }
       refreshPin();
       showDone(hasPin ? "PIN changed" : "PIN set");
     });
@@ -443,6 +472,12 @@ public class SettingsView extends HBox {
     Button signOut = new Button("Sign out");
     signOut.getStyleClass().add("danger-button");
     signOut.setOnAction(e -> {
+      try {
+        AppSettings.setAccount(null);
+      } catch (SQLException ex) {
+        info.setText("Couldn't sign out: " + ex.getMessage());
+        return;
+      }
       account = null;
       refresh();
       showDone("Signed out");

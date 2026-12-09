@@ -25,3 +25,10 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     color             VARCHAR(7)    NOT NULL DEFAULT '#abd1c6',
     pinned            BOOLEAN       NOT NULL DEFAULT FALSE
 );
+
+-- settings of the app on this computer (only in the app, not in the API):
+-- signed in account, sync switch, app PIN (hashed). One row per setting, missing row = not set
+CREATE TABLE IF NOT EXISTS app_settings (
+    key   VARCHAR(50) PRIMARY KEY,
+    value VARCHAR(255) NOT NULL
+);

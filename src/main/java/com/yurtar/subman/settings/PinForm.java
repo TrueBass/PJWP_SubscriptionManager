@@ -1,5 +1,6 @@
 package com.yurtar.subman.settings;
 
+import com.yurtar.subman.model.AppSettings;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextFormatter;
@@ -14,22 +15,22 @@ public class PinForm extends VBox {
 
   public static final int PIN_LENGTH = 4;
 
-  private final String currentPin; // null = no PIN yet
+  private final boolean hasPin;
   private final PasswordField current = pinField();
   private final PasswordField newPin = pinField();
   private final PasswordField repeatPin = pinField();
   private final Label error = new Label();
 
-  public PinForm(String currentPin) {
+  public PinForm(boolean hasPin) {
     super(8);
-    this.currentPin = currentPin;
+    this.hasPin = hasPin;
     getStylesheets().add(getClass().getResource("/form.css").toExternalForm());
     getStyleClass().addAll("sub-form", "settings-form");
 
     error.getStyleClass().add("form-error");
     showError(null);
 
-    if (currentPin != null) {
+    if (hasPin) {
       getChildren().addAll(section("CURRENT PIN"), row("Current", current));
     }
     getChildren().addAll(
@@ -41,7 +42,7 @@ public class PinForm extends VBox {
   }
 
   public void focusFirstField() {
-    (currentPin != null ? current : newPin).requestFocus();
+    (hasPin ? current : newPin).requestFocus();
   }
 
   // the new PIN, or null and shows an error if something's wrong
@@ -55,7 +56,7 @@ public class PinForm extends VBox {
     if (!newPin.getText().equals(repeatPin.getText())) {
       return fail("PINs don't match");
     }
-    if (newPin.getText().equals(currentPin)) {
+    if (hasPin && AppSettings.checkPin(newPin.getText())) {
       return fail("New PIN must be different");
     }
     showError(null);
@@ -64,7 +65,7 @@ public class PinForm extends VBox {
 
   // true if there's no PIN yet or the typed current PIN is right, otherwise shows an error
   public boolean checkCurrentPin() {
-    if (currentPin != null && !current.getText().equals(currentPin)) {
+    if (hasPin && !AppSettings.checkPin(current.getText())) {
       showError("Wrong PIN");
       return false;
     }
@@ -76,7 +77,7 @@ public class PinForm extends VBox {
     return null;
   }
 
-  private void showError(String text) {
+  public void showError(String text) {
     error.setText(text == null ? "" : text);
     error.setVisible(text != null);
     error.setManaged(text != null);

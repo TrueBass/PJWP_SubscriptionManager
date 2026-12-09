@@ -62,7 +62,7 @@ public class CreateAccountForm extends VBox {
     return new Account(name, mail);
   }
 
-  private void showError(String text) {
+  public void showError(String text) {
     error.setText(text == null ? "" : text);
     error.setVisible(text != null);
     error.setManaged(text != null);

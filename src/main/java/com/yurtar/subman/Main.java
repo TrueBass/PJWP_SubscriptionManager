@@ -2,6 +2,7 @@ package com.yurtar.subman;
 
 import com.yurtar.subman.home.HomeView;
 import com.yurtar.subman.model.AppData;
+import com.yurtar.subman.model.AppSettings;
 import com.yurtar.subman.settings.SettingsView;
 import com.yurtar.subman.sidebar.Page;
 import com.yurtar.subman.subs.SubscriptionsView;
@@ -50,6 +51,7 @@ public class Main extends Application {
     // everything comes from the local database, the pages need it before they are created
     try {
       AppData.load();
+      AppSettings.load();
     } catch (SQLException e) {
       Alert alert = new Alert(Alert.AlertType.ERROR,
               "Can't connect to the local database.\n\n" + e.getMessage()
