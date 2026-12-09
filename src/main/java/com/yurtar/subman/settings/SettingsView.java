@@ -49,6 +49,9 @@ public class SettingsView extends HBox {
   private final SettingsRow syncRow = new SettingsRow(SettingsRow.iconTile("mdi2c-cloud-sync-outline"), "Sync with cloud");
   private final SettingsRow syncNowRow = new SettingsRow(SettingsRow.iconTile("mdi2s-sync"), "Sync now");
   private final SettingsGroup syncGroup = new SettingsGroup("SYNC", 60);
+  private final SettingsGroup accountGroup = new SettingsGroup("CLOUD ACCOUNT", 60);
+  private final SettingsRow createAccountRow =
+          new SettingsRow(SettingsRow.iconTile("mdi2a-account-plus-outline"), "Create account");
   private LocalTime lastSynced; // null = never
   private boolean syncing;
   private SettingsRow addPaymentRow;
@@ -83,7 +86,11 @@ public class SettingsView extends HBox {
     syncNowRow.setChevronVisible(false);
     syncNowRow.setOnMouseClicked(e -> syncNow());
 
-    VBox content = new VBox(24, new VBox(2, title, summary), profile, syncGroup, paymentGroup);
+    createAccountRow.setSubtitle("To sync your subscriptions between devices");
+    createAccountRow.getStyleClass().add("settings-row-add");
+    createAccountRow.setOnMouseClicked(e -> createAccount());
+
+    VBox content = new VBox(24, new VBox(2, title, summary), accountGroup, profile, syncGroup, paymentGroup);
     content.getStyleClass().add("settings-content");
 
     ScrollPane left = new ScrollPane(content);
@@ -117,6 +124,11 @@ public class SettingsView extends HBox {
     // no account = nothing to sync to
     if (!signedIn) syncSwitch.setSelected(false);
     refreshSync();
+
+    accountGroup.clear();
+    if (!signedIn) accountGroup.addRow(createAccountRow);
+    accountGroup.setVisible(!signedIn);
+    accountGroup.setManaged(!signedIn);
   }
 
   // sync group: the switch row, + "Sync now" row while sync is on
@@ -305,6 +317,44 @@ public class SettingsView extends HBox {
     VBox.setVgrow(scroll, Priority.ALWAYS);
 
     showDetails(row, new VBox(12, panelTitle(credential.getTitle()), scroll, new HBox(10, cancel, save)));
+    form.focusFirstField();
+  }
+
+  // sign up in the right panel. UI only for now: the account isn't sent to the API yet
+  private void createAccount() {
+    CreateAccountForm form = new CreateAccountForm();
+
+    Label info = new Label("Your subscriptions and payment methods on this computer stay as they are "
+            + "and get synced to the new account when you turn on sync.");
+    info.getStyleClass().add("settings-summary");
+    info.setWrapText(true);
+
+    Button cancel = new Button("Cancel");
+    cancel.getStyleClass().add("secondary-button");
+    cancel.setOnAction(e -> showDetails(null, null));
+    Button create = new Button("Create account");
+    create.getStyleClass().add("primary-button");
+    create.setDefaultButton(true);
+    create.setOnAction(e -> {
+      Account created = form.getAccount();
+      if (created == null) return; // form shows what's wrong
+      account = created;
+      refresh();
+      showDone("Account created, you can turn on sync now");
+    });
+    for (Button b : List.of(cancel, create)) {
+      b.setMaxWidth(Double.MAX_VALUE);
+      HBox.setHgrow(b, Priority.ALWAYS);
+    }
+
+    ScrollPane scroll = new ScrollPane(form);
+    scroll.setFitToWidth(true);
+    scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    scroll.getStyleClass().add("settings-scroll");
+    VBox.setVgrow(scroll, Priority.ALWAYS);
+
+    showDetails(createAccountRow,
+            new VBox(12, new VBox(6, panelTitle("Create account"), info), scroll, new HBox(10, cancel, create)));
     form.focusFirstField();
   }
 
