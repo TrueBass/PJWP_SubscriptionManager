@@ -36,18 +36,9 @@ public class Main extends Application {
     // Font.getFamilies().forEach(System.out::println);
 
     /* TODO:
-        All Subscriptions View: {
-          Subscription cards list,
-          Subsctiption edit area,
-          New sub button/form,
-          Subs management,
-        },
         Settings/Account View: {
-          Account management,
-          Payment methods list & management,
           Offline mode/Sync switch,
           Set app PIN,
-          Theme change?
         }
     */
 

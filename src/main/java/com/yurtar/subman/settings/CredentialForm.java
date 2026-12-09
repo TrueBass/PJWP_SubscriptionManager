@@ -49,7 +49,7 @@ public class CredentialForm extends VBox {
     this.credential = credential;
     this.account = account;
     getStylesheets().add(getClass().getResource("/form.css").toExternalForm());
-    getStyleClass().add("sub-form");
+    getStyleClass().addAll("sub-form", "settings-form"); // settings-form: boxed inputs, see form.css
 
     error.getStyleClass().add("form-error");
     showError(null);

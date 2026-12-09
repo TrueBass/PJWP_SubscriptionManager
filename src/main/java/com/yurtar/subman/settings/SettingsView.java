@@ -39,7 +39,7 @@ public class SettingsView extends HBox {
   public SettingsView() {
     super(20);
     getStylesheets().add(getClass().getResource("/settings.css").toExternalForm());
-    getStylesheets().add(getClass().getResource("/form.css").toExternalForm()); // for the Save/Cancel buttons
+    getStylesheets().add(getClass().getResource("/form.css").toExternalForm());
     getStyleClass().add("settings-page");
 
     Label title = new Label("Account");

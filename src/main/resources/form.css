@@ -162,3 +162,50 @@
 .form-row .combo-box-popup .list-view .list-cell:filled:selected {
     -fx-background-color: derive(-bg, 25%);
 }
+
+/* settings forms (credentials, payment methods): the inputs get a visible box,
+   so it's clear right away where to type. The subscription form keeps the flat look. */
+.settings-form .form-row .text-field,
+.settings-form .form-row .password-field,
+.settings-form .form-row .combo-box {
+    -fx-pref-width: 190px;
+    -fx-pref-height: 32px;
+    -fx-padding: 0 10;
+    -fx-alignment: center-left;
+    -fx-background-color: derive(-bg, -25%);
+    -fx-background-radius: 7px;
+    -fx-border-color: derive(-bg, 45%);
+    -fx-border-width: 1px;
+    -fx-border-radius: 7px;
+    -fx-cursor: text;
+}
+
+.settings-form .form-row .combo-box {
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.settings-form .form-row .combo-box > .list-cell {
+    -fx-alignment: center-left;
+    -fx-padding: 0 10;
+}
+
+.settings-form .form-row .text-field:hover,
+.settings-form .form-row .combo-box:hover {
+    -fx-border-color: derive(-bg, 70%);
+}
+
+/* the input you're typing in gets the accent border */
+.settings-form .form-row .text-field:focused,
+.settings-form .form-row .combo-box:focused,
+.settings-form .form-row .combo-box:showing {
+    -fx-background-color: derive(-bg, -25%);
+    -fx-background-radius: 7px;
+    -fx-border-color: -accent;
+    -fx-border-width: 1.5px;
+}
+
+/* the row with the focused input lights up a bit too */
+.settings-form .form-row:focus-within {
+    -fx-background-color: derive(-bg, 20%);
+}

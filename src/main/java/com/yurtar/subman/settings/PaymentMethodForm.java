@@ -31,7 +31,7 @@ public class PaymentMethodForm extends VBox {
   public PaymentMethodForm() {
     super(8);
     getStylesheets().add(getClass().getResource("/form.css").toExternalForm());
-    getStyleClass().add("sub-form");
+    getStyleClass().addAll("sub-form", "settings-form"); // settings-form: boxed inputs, see form.css
 
     label.setPromptText("e.g. Visa, Main card");
 
