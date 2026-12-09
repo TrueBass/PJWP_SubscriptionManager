@@ -68,6 +68,12 @@ public class SettingsRow extends HBox {
     chevron.setManaged(visible);
   }
 
+  // puts something (like a switch) on the right instead of the chevron
+  public void setTrailing(Node node) {
+    getChildren().add(getChildren().indexOf(chevron), node);
+    setChevronVisible(false);
+  }
+
   public void setSelected(boolean selected) {
     getStyleClass().remove("settings-row-selected");
     if (selected) {

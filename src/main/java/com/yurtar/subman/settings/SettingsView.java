@@ -1,6 +1,7 @@
 package com.yurtar.subman.settings;
 
 import com.yurtar.subman.common.components.CardTile;
+import com.yurtar.subman.common.components.ToggleSwitch;
 import com.yurtar.subman.common.PaymentMethodLabels;
 import com.yurtar.subman.model.Account;
 import com.yurtar.subman.model.PaymentMethod;
@@ -39,6 +40,9 @@ public class SettingsView extends HBox {
   // rows in the same order as payments
   private final List<SettingsRow> paymentRows = new ArrayList<>();
   private final VBox details = new VBox(12);
+  // UI only for now: the switch doesn't send anything anywhere yet, there's no API connection
+  private final ToggleSwitch syncSwitch = new ToggleSwitch();
+  private final SettingsRow syncRow = new SettingsRow(SettingsRow.iconTile("mdi2c-cloud-sync-outline"), "Sync with cloud");
   private SettingsRow addPaymentRow;
   private SettingsRow selectedRow;
 
@@ -60,7 +64,14 @@ public class SettingsView extends HBox {
       profile.addRow(row);
     }
 
-    VBox content = new VBox(24, new VBox(2, title, summary), profile, paymentGroup);
+    SettingsGroup sync = new SettingsGroup("SYNC", 60);
+    syncRow.setTrailing(syncSwitch);
+    // clicking anywhere on the row flips the switch, not only on the switch itself
+    syncRow.setOnMouseClicked(e -> syncSwitch.setSelected(!syncSwitch.isSelected()));
+    syncSwitch.selectedProperty().addListener((obs, wasOn, on) -> refreshSync());
+    sync.addRow(syncRow);
+
+    VBox content = new VBox(24, new VBox(2, title, summary), profile, sync, paymentGroup);
     content.getStyleClass().add("settings-content");
 
     ScrollPane left = new ScrollPane(content);
@@ -91,6 +102,21 @@ public class SettingsView extends HBox {
     credentialRows.get(Credential.USERNAME).setValue(signedIn ? account.username() : null);
     // there's nothing to change without an account
     credentialRows.values().forEach(row -> row.setDisable(!signedIn));
+    // no account = nothing to sync to
+    if (!signedIn) syncSwitch.setSelected(false);
+    refreshSync();
+  }
+
+  private void refreshSync() {
+    boolean signedIn = account != null;
+    syncRow.setDisable(!signedIn);
+    if (!signedIn) {
+      syncRow.setSubtitle("Create an account to turn it on");
+    } else if (syncSwitch.isSelected()) {
+      syncRow.setSubtitle("On · changes are sent to your account");
+    } else {
+      syncRow.setSubtitle("Off · changes stay on this computer");
+    }
   }
 
   // rebuilds the payment rows from payments, + the "Add payment method" row at the end
