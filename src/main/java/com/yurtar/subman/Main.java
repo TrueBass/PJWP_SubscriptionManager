@@ -80,6 +80,8 @@ public class Main extends Application {
     stage.setScene(scene);
     stage.show();
 
+    sideBar.setOnLock(() -> new LockScreen().show(scene));
+
     // PIN set in settings = ask for it every time the app starts
     if (AppSettings.hasPin()) {
       new LockScreen().show(scene);

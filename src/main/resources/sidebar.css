@@ -39,3 +39,16 @@
 .home {
     -fx-padding: 20;
 }
+/* lock button at the bottom, icon in the same color as the text */
+.sidebar .lock-btn {
+    -fx-graphic-text-gap: 8px;
+}
+
+.sidebar .lock-btn .ikonli-font-icon {
+    -fx-icon-color: -bg;
+    -fx-icon-size: 16px;
+}
+
+.sidebar .lock-btn:hover .ikonli-font-icon {
+    -fx-icon-color: -text;
+}

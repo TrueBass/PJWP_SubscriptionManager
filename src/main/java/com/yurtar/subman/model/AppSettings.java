@@ -1,6 +1,8 @@
 package com.yurtar.subman.model;
 
 import com.yurtar.subman.db.AppSettingsRepository;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -21,11 +23,14 @@ public class AppSettings {
 
   private static final AppSettingsRepository repo = new AppSettingsRepository();
   private static final Map<String, String> values = new HashMap<>();
+  // so the sidebar can show the lock button only when there is a PIN
+  private static final ReadOnlyBooleanWrapper pinSet = new ReadOnlyBooleanWrapper(false);
 
   // called once on start, after AppData.load() created the tables
   public static void load() throws SQLException {
     values.clear();
     values.putAll(repo.findAll());
+    pinSet.set(hasPin());
   }
 
   // null = not signed in
@@ -59,6 +64,11 @@ public class AppSettings {
   // null = remove the PIN
   public static void setPin(String pin) throws SQLException {
     put(PIN_HASH, pin == null ? null : hash(pin));
+    pinSet.set(hasPin());
+  }
+
+  public static ReadOnlyBooleanProperty pinSetProperty() {
+    return pinSet.getReadOnlyProperty();
   }
 
   private static void put(String key, String value) throws SQLException {
