@@ -1,32 +1,29 @@
 package com.yurtar.subman.common.components;
 
 import com.yurtar.subman.model.Subscription;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.function.Consumer;
 
-// Titled, scrollable list of subscription cards with an action button in the header.
+// Scrollable list of subscription cards, with an optional title above it
+// and an optional text shown when there are no cards.
 public class SubscriptionList extends VBox {
 
   private final VBox items = new VBox(8);
-  private Button action;
+  private final Label emptyText = new Label();
   private Consumer<Subscription> onSelect;
   private Subscription selected;
 
   // List without the title row (the page has its own header)
   public SubscriptionList() {
-    this(null, null);
+    this(null);
   }
 
-  public SubscriptionList(String title, String actionText) {
+  public SubscriptionList(String title) {
     super(10);
     getStylesheets().add(getClass().getResource("/subscription.css").toExternalForm());
     getStyleClass().add("sub-list");
@@ -34,19 +31,13 @@ public class SubscriptionList extends VBox {
     if (title != null) {
       Label titleLabel = new Label(title);
       titleLabel.getStyleClass().add("sub-list-title");
-
-      Region spacer = new Region();
-      HBox.setHgrow(spacer, Priority.ALWAYS);
-      HBox header = new HBox(titleLabel, spacer);
-      header.setAlignment(Pos.CENTER_LEFT);
-
-      if (actionText != null) {
-        action = new Button(actionText);
-        action.getStyleClass().add("sub-list-action");
-        header.getChildren().add(action);
-      }
-      getChildren().add(header);
+      getChildren().add(titleLabel);
     }
+
+    emptyText.getStyleClass().add("sub-list-empty");
+    emptyText.setWrapText(true);
+    getChildren().add(emptyText);
+    updateEmptyText();
 
     items.getStyleClass().add("sub-items");
 
@@ -61,6 +52,19 @@ public class SubscriptionList extends VBox {
 
   public void setSubscriptions(List<Subscription> subs) {
     items.getChildren().setAll(subs.stream().map(this::makeCard).toList());
+    updateEmptyText();
+  }
+
+  // text shown instead of the cards when the list is empty, null = show nothing
+  public void setEmptyText(String text) {
+    emptyText.setText(text == null ? "" : text);
+    updateEmptyText();
+  }
+
+  private void updateEmptyText() {
+    boolean show = items.getChildren().isEmpty() && !emptyText.getText().isEmpty();
+    emptyText.setVisible(show);
+    emptyText.setManaged(show);
   }
 
   // makes cards clickable, the clicked one gets highlighted
@@ -92,9 +96,5 @@ public class SubscriptionList extends VBox {
       });
     }
     return card;
-  }
-
-  public Button getAction() {
-    return action;
   }
 }

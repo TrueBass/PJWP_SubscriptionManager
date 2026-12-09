@@ -54,7 +54,7 @@ public class MainCard extends VBox {
   }
   public void setActiveSubs(int activeSubs) {
     this.activeSubs.setText(
-            String.format("%d active subscriptions", activeSubs)
+            String.format("%d active %s", activeSubs, activeSubs == 1 ? "subscription" : "subscriptions")
     );
   }
   public void setMonthlySpent(BigDecimal monthlySpent) {
