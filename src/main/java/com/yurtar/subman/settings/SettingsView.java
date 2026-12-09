@@ -5,7 +5,6 @@ import com.yurtar.subman.common.PaymentMethodLabels;
 import com.yurtar.subman.model.Account;
 import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.AppData;
-import com.yurtar.subman.model.SampleData;
 import com.yurtar.subman.model.Subscription;
 import com.yurtar.subman.settings.CredentialForm.Credential;
 import javafx.geometry.Pos;
@@ -19,6 +18,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -28,8 +28,9 @@ import java.util.Map;
 // right: panel where the clicked setting gets edited (on the phone it was a separate screen).
 public class SettingsView extends HBox {
 
-  private Account account = SampleData.account();
-  // shared with the subscriptions page (payment method picker)
+  // null = not signed in. The account will come from logging in to the API, until then there is none
+  private Account account;
+  // from the local database, shared with the subscriptions page (payment method picker)
   private final List<PaymentMethod> payments = AppData.paymentMethods();
 
   private final Label summary = new Label();
@@ -83,8 +84,13 @@ public class SettingsView extends HBox {
 
   // texts that show the current account
   private void refresh() {
-    summary.setText(account.username() + " · " + account.email());
-    credentialRows.get(Credential.USERNAME).setValue(account.username());
+    boolean signedIn = account != null;
+    summary.setText(signedIn
+            ? account.username() + " · " + account.email()
+            : "Not signed in · your data is kept on this computer");
+    credentialRows.get(Credential.USERNAME).setValue(signedIn ? account.username() : null);
+    // there's nothing to change without an account
+    credentialRows.values().forEach(row -> row.setDisable(!signedIn));
   }
 
   // rebuilds the payment rows from payments, + the "Add payment method" row at the end
@@ -172,10 +178,15 @@ public class SettingsView extends HBox {
       }
     }
 
-    if (index < 0) {
-      payments.add(method);
-    } else {
-      payments.set(index, method);
+    try {
+      if (index < 0) {
+        AppData.addPaymentMethod(method);
+      } else {
+        AppData.updatePaymentMethod(method);
+      }
+    } catch (SQLException e) {
+      form.showError("Couldn't save it: " + e.getMessage());
+      return;
     }
     refreshPayments();
     showDone(PaymentMethodLabels.title(method) + (index < 0 ? " added" : " saved"));
@@ -189,7 +200,13 @@ public class SettingsView extends HBox {
       form.showError("Can't remove it, it's used by: " + names + ". Pick another payment method for them first.");
       return;
     }
-    PaymentMethod removed = payments.remove(index);
+    PaymentMethod removed = payments.get(index);
+    try {
+      AppData.removePaymentMethod(removed);
+    } catch (SQLException e) {
+      form.showError("Couldn't remove it: " + e.getMessage());
+      return;
+    }
     refreshPayments();
     showDone(PaymentMethodLabels.title(removed) + " removed");
   }

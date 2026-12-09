@@ -1,5 +1,6 @@
 package com.yurtar.subman.home;
 
+import com.yurtar.subman.common.Spending;
 import com.yurtar.subman.common.components.MainCard;
 import com.yurtar.subman.common.components.SubscriptionList;
 import com.yurtar.subman.model.AppData;
@@ -10,11 +11,13 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.Comparator;
+import java.util.List;
 
 public class HomeView extends HBox {
 
-    private final SubscriptionList upcoming = new SubscriptionList("Upcoming payments", "View All");
-    private final SubscriptionList pinned = new SubscriptionList("Pinned", "Manage");
+    private final MainCard spendingCard = new MainCard();
+    private final SubscriptionList upcoming = new SubscriptionList("Upcoming payments");
+    private final SubscriptionList pinned = new SubscriptionList("Pinned");
 
     public HomeView() {
         super(20);
@@ -22,12 +25,13 @@ public class HomeView extends HBox {
         getStyleClass().add("root");
 
         VBox.setVgrow(pinned, Priority.ALWAYS);
+        pinned.setEmptyText("There are no pinned subs yet");
         refresh();
-        // subs added / edited / deleted on the subscriptions page show up here too
+        // subs added / edited / deleted on the subscriptions page show up here too (lists and card)
         AppData.subscriptions().addListener((ListChangeListener<Subscription>) change -> refresh());
 
         // Left: spending card with pinned list below. Right: upcoming payments.
-        VBox left = new VBox(20, new MainCard(), pinned);
+        VBox left = new VBox(20, spendingCard, pinned);
         HBox.setHgrow(left, Priority.ALWAYS);
         HBox.setHgrow(upcoming, Priority.ALWAYS);
 
@@ -35,6 +39,11 @@ public class HomeView extends HBox {
     }
 
     private void refresh() {
+        List<Subscription> subs = AppData.subscriptions();
+        spendingCard.setMonthlySpent(Spending.monthlyTotal(subs));
+        spendingCard.setActiveSubs(subs.size());
+        spendingCard.setAnnualExpenses(Spending.yearlyTotal(subs));
+
         upcoming.setSubscriptions(AppData.subscriptions().stream()
                 .sorted(Comparator.comparing(Subscription::nextBillingDate))
                 .toList());

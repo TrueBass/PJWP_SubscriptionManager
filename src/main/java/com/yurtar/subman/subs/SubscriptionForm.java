@@ -231,7 +231,7 @@ public class SubscriptionForm extends VBox {
     return cycle == BillingCycle.YEARLY ? start.plusYears(1) : start.plusMonths(1);
   }
 
-  private void showError(String text) {
+  public void showError(String text) {
     error.setText(text == null ? "" : text);
     error.setVisible(text != null);
     error.setManaged(text != null);

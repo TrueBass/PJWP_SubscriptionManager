@@ -1,8 +1,8 @@
 package com.yurtar.subman.subs;
 
 import com.yurtar.subman.common.BillingCycleLabels;
+import com.yurtar.subman.common.Spending;
 import com.yurtar.subman.common.components.SubscriptionList;
-import com.yurtar.subman.model.BillingCycle;
 import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.AppData;
 import com.yurtar.subman.model.Subscription;
@@ -21,8 +21,8 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.sql.SQLException;
 import java.util.List;
 
 // All subscriptions page. Left: header + search/filters + list, right: details of the clicked sub.
@@ -37,7 +37,7 @@ public class SubscriptionsView extends HBox {
   private static final String FROM_10_TO_15 = "$10 - $15";
   private static final String OVER_15 = "Over $15";
 
-  // shared with the home page and settings
+  // from the local database, shared with the home page and settings
   private final ObservableList<Subscription> subs = AppData.subscriptions();
   // for the payment method dropdown in the forms, methods added in settings show up there right away
   private final ObservableList<PaymentMethod> paymentMethods = AppData.paymentMethods();
@@ -106,7 +106,7 @@ public class SubscriptionsView extends HBox {
 
   // rebuilds the list from subs + current search text and filters
   private void refresh() {
-    summary.setText(subs.size() + " active · $" + monthlyTotal(subs) + " / month");
+    summary.setText(subs.size() + " active · $" + Spending.monthlyTotal(subs) + " / month");
 
     String query = search.getText().trim().toLowerCase();
     List<Subscription> shown = subs.stream()
@@ -160,22 +160,31 @@ public class SubscriptionsView extends HBox {
   private void saveSelected() {
     Subscription updated = editForm.getSubscription();
     if (updated == null) return; // form shows what's wrong
-    subs.set(subs.indexOf(selected), updated);
+    try {
+      AppData.updateSubscription(updated);
+    } catch (SQLException e) {
+      editForm.showError("Couldn't save it: " + e.getMessage());
+      return;
+    }
     list.setSelected(updated);
     refresh();
     showDetails(updated);
   }
 
-  // new sub from the add dialog, select it right away so you see it was added
+  // new sub from the add dialog (already saved there), select it right away so you see it was added
   private void addSubscription(Subscription sub) {
-    subs.add(sub);
     list.setSelected(sub);
     refresh();
     showDetails(sub);
   }
 
   private void deleteSelected() {
-    subs.remove(selected);
+    try {
+      AppData.removeSubscription(selected);
+    } catch (SQLException e) {
+      editForm.showError("Couldn't delete it: " + e.getMessage());
+      return;
+    }
     list.setSelected(null);
     refresh();
     showDetails(null);
@@ -198,28 +207,12 @@ public class SubscriptionsView extends HBox {
 
   // compares the monthly price, so a yearly sub isn't always "over $15"
   private boolean matchesPrice(Subscription s) {
-    BigDecimal price = monthlyPrice(s);
+    BigDecimal price = Spending.monthlyPrice(s);
     return switch (priceFilter.getValue()) {
       case UNDER_10 -> price.compareTo(BigDecimal.TEN) < 0;
       case FROM_10_TO_15 -> price.compareTo(BigDecimal.TEN) >= 0 && price.compareTo(BigDecimal.valueOf(15)) <= 0;
       case OVER_15 -> price.compareTo(BigDecimal.valueOf(15)) > 0;
       default -> true;
     };
-  }
-
-  // yearly subs count as price / 12
-  private static BigDecimal monthlyPrice(Subscription s) {
-    if (s.billingCycle() == BillingCycle.YEARLY) {
-      return s.price().divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);
-    }
-    return s.price();
-  }
-
-  private static BigDecimal monthlyTotal(List<Subscription> subs) {
-    BigDecimal total = BigDecimal.ZERO;
-    for (Subscription s : subs) {
-      total = total.add(monthlyPrice(s));
-    }
-    return total;
   }
 }

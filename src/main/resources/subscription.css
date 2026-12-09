@@ -3,17 +3,10 @@
     -fx-font-weight: bold;
 }
 
-.sub-list-action {
-    -fx-padding: 3 12;
-    -fx-font-size: 12px;
-    -fx-text-fill: -text;
-    -fx-background-color: derive(-bg, 20%);
-    -fx-background-radius: 50px;
-    -fx-cursor: hand;
-}
-
-.sub-list-action:hover {
-    -fx-background-color: derive(-bg, 35%);
+/* "There are no pinned subs yet" */
+.sub-list-empty {
+    -fx-font-size: 13px;
+    -fx-opacity: 0.6;
 }
 
 .sub-scroll,
