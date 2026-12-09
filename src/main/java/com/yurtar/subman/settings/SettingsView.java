@@ -8,6 +8,7 @@ import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.AppData;
 import com.yurtar.subman.model.Subscription;
 import com.yurtar.subman.settings.CredentialForm.Credential;
+import javafx.animation.PauseTransition;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -17,9 +18,12 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.sql.SQLException;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -43,6 +47,10 @@ public class SettingsView extends HBox {
   // UI only for now: the switch doesn't send anything anywhere yet, there's no API connection
   private final ToggleSwitch syncSwitch = new ToggleSwitch();
   private final SettingsRow syncRow = new SettingsRow(SettingsRow.iconTile("mdi2c-cloud-sync-outline"), "Sync with cloud");
+  private final SettingsRow syncNowRow = new SettingsRow(SettingsRow.iconTile("mdi2s-sync"), "Sync now");
+  private final SettingsGroup syncGroup = new SettingsGroup("SYNC", 60);
+  private LocalTime lastSynced; // null = never
+  private boolean syncing;
   private SettingsRow addPaymentRow;
   private SettingsRow selectedRow;
 
@@ -64,14 +72,18 @@ public class SettingsView extends HBox {
       profile.addRow(row);
     }
 
-    SettingsGroup sync = new SettingsGroup("SYNC", 60);
     syncRow.setTrailing(syncSwitch);
     // clicking anywhere on the row flips the switch, not only on the switch itself
     syncRow.setOnMouseClicked(e -> syncSwitch.setSelected(!syncSwitch.isSelected()));
-    syncSwitch.selectedProperty().addListener((obs, wasOn, on) -> refreshSync());
-    sync.addRow(syncRow);
+    // turning it on syncs right away
+    syncSwitch.selectedProperty().addListener((obs, wasOn, on) -> {
+      if (on) syncNow();
+      else refreshSync();
+    });
+    syncNowRow.setChevronVisible(false);
+    syncNowRow.setOnMouseClicked(e -> syncNow());
 
-    VBox content = new VBox(24, new VBox(2, title, summary), profile, sync, paymentGroup);
+    VBox content = new VBox(24, new VBox(2, title, summary), profile, syncGroup, paymentGroup);
     content.getStyleClass().add("settings-content");
 
     ScrollPane left = new ScrollPane(content);
@@ -107,6 +119,7 @@ public class SettingsView extends HBox {
     refreshSync();
   }
 
+  // sync group: the switch row, + "Sync now" row while sync is on
   private void refreshSync() {
     boolean signedIn = account != null;
     syncRow.setDisable(!signedIn);
@@ -117,6 +130,33 @@ public class SettingsView extends HBox {
     } else {
       syncRow.setSubtitle("Off · changes stay on this computer");
     }
+
+    if (syncing) {
+      syncNowRow.setValue("Syncing...");
+    } else if (lastSynced == null) {
+      syncNowRow.setValue("Never synced");
+    } else {
+      syncNowRow.setValue("Last synced " + lastSynced.format(DateTimeFormatter.ofPattern("HH:mm")));
+    }
+    syncNowRow.setDisable(syncing);
+
+    syncGroup.clear();
+    syncGroup.addRow(syncRow);
+    if (syncSwitch.isSelected()) syncGroup.addRow(syncNowRow);
+  }
+
+  // TODO send the changes to the API. For now it only pretends, so the UI can be tried out
+  private void syncNow() {
+    if (syncing) return;
+    syncing = true;
+    refreshSync();
+    PauseTransition wait = new PauseTransition(Duration.seconds(1.5));
+    wait.setOnFinished(e -> {
+      syncing = false;
+      lastSynced = LocalTime.now();
+      refreshSync();
+    });
+    wait.play();
   }
 
   // rebuilds the payment rows from payments, + the "Add payment method" row at the end
