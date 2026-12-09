@@ -138,7 +138,7 @@
     -fx-pref-width: 150px;
 }
 
-/* dropdown inside a row (payment method type) */
+/* dropdowns inside a row (payment method type, payment method) */
 .form-row .combo-box {
     -fx-pref-width: 170px;
     -fx-background-color: transparent;
@@ -220,4 +220,13 @@
 /* the row with the focused input lights up a bit too */
 .settings-form .form-row:focus-within {
     -fx-background-color: derive(-bg, 20%);
+}
+
+/* payment method picker has card tiles in it, so it's a bit wider */
+.form-row .payment-method-picker {
+    -fx-pref-width: 220px;
+}
+
+.form-row .payment-method-picker .list-cell {
+    -fx-graphic-text-gap: 10px;
 }

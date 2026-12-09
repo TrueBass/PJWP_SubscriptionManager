@@ -1,4 +1,4 @@
-package com.yurtar.subman.settings;
+package com.yurtar.subman.common.components;
 
 import com.yurtar.subman.model.PaymentMethodType;
 import javafx.scene.Node;
@@ -6,10 +6,11 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-// Small 42x30 tile showing the payment method type, left part of a payment method row.
+// Small 42x30 tile showing the payment method type (settings rows, payment method picker).
 public class CardTile extends StackPane {
 
   public CardTile(PaymentMethodType type) {
+    getStylesheets().add(CardTile.class.getResource("/card-tile.css").toExternalForm());
     getStyleClass().add("card-tile");
     switch (type) {
       case CREDIT_CARD -> tile("card-tile-credit", new FontIcon("mdi2c-credit-card-outline"));
@@ -28,6 +29,7 @@ public class CardTile extends StackPane {
   // dashed tile with a plus, for the "Add payment method" row
   public static StackPane addTile() {
     StackPane tile = new StackPane(new FontIcon("mdi2p-plus"));
+    tile.getStylesheets().add(CardTile.class.getResource("/card-tile.css").toExternalForm());
     tile.getStyleClass().addAll("card-tile", "card-tile-add");
     return tile;
   }

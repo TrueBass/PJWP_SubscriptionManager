@@ -3,6 +3,7 @@ package com.yurtar.subman.subs;
 import com.yurtar.subman.common.BillingCycleLabels;
 import com.yurtar.subman.common.components.SubscriptionList;
 import com.yurtar.subman.model.BillingCycle;
+import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.SampleData;
 import com.yurtar.subman.model.Subscription;
 import javafx.geometry.Insets;
@@ -37,6 +38,8 @@ public class SubscriptionsView extends HBox {
   private static final String OVER_15 = "Over $15";
 
   private final List<Subscription> subs = new ArrayList<>(SampleData.subscriptions());
+  // for the payment method dropdown in the forms
+  private final List<PaymentMethod> paymentMethods = SampleData.paymentMethods();
 
   private final Label summary = new Label();
   private final TextField search = new TextField();
@@ -46,7 +49,7 @@ public class SubscriptionsView extends HBox {
   private final Label empty = new Label("No subscriptions found");
   private final Button addButton = new Button();
   private final VBox details = new VBox(12);
-  private final SubscriptionForm editForm = new SubscriptionForm();
+  private final SubscriptionForm editForm = new SubscriptionForm(paymentMethods);
   private Subscription selected;
 
   public SubscriptionsView() {
@@ -83,7 +86,7 @@ public class SubscriptionsView extends HBox {
     addButton.getStyleClass().add("add-button");
     StackPane.setAlignment(addButton, Pos.BOTTOM_RIGHT);
     StackPane.setMargin(addButton, new Insets(0, 20, 12, 0));
-    addButton.setOnAction(e -> new AddSubscriptionDialog(getScene().getWindow(), this::addSubscription).show());
+    addButton.setOnAction(e -> new AddSubscriptionDialog(getScene().getWindow(), paymentMethods, this::addSubscription).show());
     StackPane listArea = new StackPane(list, addButton);
     VBox.setVgrow(listArea, Priority.ALWAYS);
 

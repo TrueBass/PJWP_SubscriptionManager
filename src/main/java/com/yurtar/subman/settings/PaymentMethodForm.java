@@ -1,5 +1,6 @@
 package com.yurtar.subman.settings;
 
+import com.yurtar.subman.common.PaymentMethodLabels;
 import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.PaymentMethodType;
 import javafx.scene.control.ComboBox;

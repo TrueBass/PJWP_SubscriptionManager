@@ -1,4 +1,4 @@
-package com.yurtar.subman.settings;
+package com.yurtar.subman.common;
 
 import com.yurtar.subman.model.PaymentMethod;
 import com.yurtar.subman.model.PaymentMethodType;
