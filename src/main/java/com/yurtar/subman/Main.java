@@ -1,6 +1,7 @@
 package com.yurtar.subman;
 
 import com.yurtar.subman.home.HomeView;
+import com.yurtar.subman.lock.LockScreen;
 import com.yurtar.subman.model.AppData;
 import com.yurtar.subman.model.AppSettings;
 import com.yurtar.subman.settings.SettingsView;
@@ -43,8 +44,8 @@ public class Main extends Application {
 
     /* TODO:
         Settings/Account View: {
-          Sync switch, PIN and create account are only UI for now:
-          send changes to the API, save the PIN and ask for it on start
+          Sync and create account are only UI for now:
+          send changes and the new account to the API
         }
     */
 
@@ -78,6 +79,11 @@ public class Main extends Application {
     stage.setTitle("Sub Man");
     stage.setScene(scene);
     stage.show();
+
+    // PIN set in settings = ask for it every time the app starts
+    if (AppSettings.hasPin()) {
+      new LockScreen().show(scene);
+    }
   }
 
   private void navigate(Page page) {
