@@ -41,8 +41,8 @@ public class Main extends Application {
 
     /* TODO:
         Settings/Account View: {
-          Offline mode/Sync switch,
-          Set app PIN,
+          Sync switch, PIN and create account are only UI for now:
+          send changes to the API, save the PIN and ask for it on start
         }
     */
 

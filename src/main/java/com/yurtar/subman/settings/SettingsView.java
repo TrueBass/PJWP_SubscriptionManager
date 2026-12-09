@@ -379,17 +379,30 @@ public class SettingsView extends HBox {
     form.focusFirstField();
   }
 
+  // set a PIN, or change / remove the one there is
   private void editPin() {
-    PinForm form = new PinForm();
+    boolean hasPin = pin != null;
+    PinForm form = new PinForm(pin);
 
-    Label info = new Label("You'll need to type it every time you open Sub Man.");
+    Label info = new Label(hasPin
+            ? "Type your current PIN to change it or to remove it."
+            : "You'll need to type it every time you open Sub Man.");
     info.getStyleClass().add("settings-summary");
     info.setWrapText(true);
 
-    Button cancel = new Button("Cancel");
-    cancel.getStyleClass().add("secondary-button");
-    cancel.setOnAction(e -> showDetails(null, null));
-    Button save = new Button("Set PIN");
+    // no PIN: Cancel / Set PIN, has PIN: Remove PIN / Save
+    Button left = new Button(hasPin ? "Remove PIN" : "Cancel");
+    left.getStyleClass().add(hasPin ? "danger-button" : "secondary-button");
+    left.setOnAction(e -> {
+      if (!hasPin) {
+        showDetails(null, null);
+      } else if (form.checkCurrentPin()) {
+        pin = null;
+        refreshPin();
+        showDone("PIN removed");
+      }
+    });
+    Button save = new Button(hasPin ? "Save" : "Set PIN");
     save.getStyleClass().add("primary-button");
     save.setDefaultButton(true);
     save.setOnAction(e -> {
@@ -397,9 +410,9 @@ public class SettingsView extends HBox {
       if (newPin == null) return; // form shows what's wrong
       pin = newPin;
       refreshPin();
-      showDone("PIN set");
+      showDone(hasPin ? "PIN changed" : "PIN set");
     });
-    for (Button b : List.of(cancel, save)) {
+    for (Button b : List.of(left, save)) {
       b.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(b, Priority.ALWAYS);
     }
@@ -410,7 +423,8 @@ public class SettingsView extends HBox {
     scroll.getStyleClass().add("settings-scroll");
     VBox.setVgrow(scroll, Priority.ALWAYS);
 
-    showDetails(pinRow, new VBox(12, new VBox(6, panelTitle("Set app PIN"), info), scroll, new HBox(10, cancel, save)));
+    showDetails(pinRow, new VBox(12, new VBox(6, panelTitle(hasPin ? "Change app PIN" : "Set app PIN"), info),
+            scroll, new HBox(10, left, save)));
     form.focusFirstField();
   }
 
