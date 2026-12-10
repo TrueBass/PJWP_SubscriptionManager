@@ -172,3 +172,16 @@
 .settings-scroll .corner {
     -fx-background-color: transparent;
 }
+
+/* Sign out row: red text and icon */
+.settings-row-danger .settings-row-title {
+    -fx-text-fill: #ff7b7b;
+}
+
+.settings-row-danger .settings-icon-tile {
+    -fx-background-color: rgba(192, 80, 77, 0.15);
+}
+
+.settings-row-danger .settings-icon-tile .ikonli-font-icon {
+    -fx-icon-color: #ff7b7b;
+}

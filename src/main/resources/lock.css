@@ -1,0 +1,37 @@
+/* lock screen: covers the whole window, not see-through */
+.lock-screen {
+    -fx-background-color: -bg;
+}
+
+.lock-icon {
+    -fx-icon-size: 48px;
+    -fx-icon-color: -accent;
+}
+
+.lock-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.lock-hint {
+    -fx-opacity: 0.6;
+}
+
+.lock-pin {
+    -fx-font-size: 20px;
+    -fx-alignment: center;
+    -fx-text-fill: -text;
+    -fx-prompt-text-fill: derive(-text, -45%);
+    -fx-background-color: derive(-bg, 10%);
+    -fx-background-radius: 10px;
+    -fx-border-color: derive(-bg, 45%);
+    -fx-border-radius: 10px;
+}
+
+.lock-pin:focused {
+    -fx-border-color: -accent;
+}
+
+.lock-error {
+    -fx-text-fill: #ff7b7b;
+}
